@@ -34,16 +34,17 @@ class MainActivity : Activity() {
             text = "Разрешить доступ к статистике использования"
             setOnClickListener { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
         })
-        root.addView(Button(this).apply { text = "Обновить список"; setOnClickListener { refresh() } })
+        root.addView(Button(this).apply { text = "Сканировать приложения"; setOnClickListener { refresh() } })
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
-        refresh()
+        status.text = "Готово к сканированию. Нажмите кнопку, чтобы запросить список приложений."
     }
 
-    override fun onResume() { super.onResume(); if (::content.isInitialized) refresh() }
+    // Avoid querying every installed package during startup; vendor PackageManager implementations
+    // can throw or time out when broad package visibility is requested.
 
     private fun hasUsageAccess(): Boolean = try {
         val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
