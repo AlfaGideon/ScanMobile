@@ -35,7 +35,24 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug
+        shell: bash
+        run: |
+          set +e
+          gradle assembleDebug --stacktrace --info 2>&1 | tee ../gradle-build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            grep -Ei '(^e: |error:|what went wrong|could not |failed|exception|unsupported)' ../gradle-build.log | tail -n 30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$result"
+          fi
+      - name: Preserve Gradle diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-diagnostics
+          path: gradle-build.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: scanmobile-debug-apk
