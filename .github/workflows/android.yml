@@ -41,7 +41,7 @@ jobs:
           gradle assembleDebug --stacktrace --info 2>&1 | tee ../gradle-build.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
-            tail -n 45 ../gradle-build.log | while IFS= read -r line; do
+            grep -E '(^e: |^w: |^> |^Caused by:|What went wrong|Kotlin compiler|compileDebugKotlin FAILED|Execution failed for task)' ../gradle-build.log | head -n 25 | while IFS= read -r line; do
               echo "::error::$line"
             done
             exit "$result"
