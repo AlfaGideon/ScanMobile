@@ -1,6 +1,6 @@
 # ScanMobile
 
-Android network-metadata monitor prototype. The core is Rust; the Android VPN/notification/UI bridge is Kotlin because Android's `VpnService` and APK lifecycle are platform APIs.
+Android network-metadata monitor prototype. The parsing core is Rust; a small Java Android bridge provides the native Activity and calls Android package/usage APIs. Java is used only for Android framework integration.
 
 ## Scope and privacy
 
