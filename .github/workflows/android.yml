@@ -64,8 +64,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APK_PATH: android/app/build/outputs/apk/debug/app-debug.apk
         run: |
-          tag="scanmobile-v0.1.3-build${GITHUB_RUN_NUMBER}"
+          tag="scanmobile-v0.1.4-build${GITHUB_RUN_NUMBER}"
           gh release create "$tag" "$APK_PATH" \
-            --title "ScanMobile 0.1.3" \
-            --notes "Debug APK built by GitHub Actions. Package version 0.1.3."
+            --title "ScanMobile 0.1.4" \
+            --notes "Debug APK built by GitHub Actions. Package version 0.1.4."
           echo "Direct APK: https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/app-debug.apk" >> "$GITHUB_STEP_SUMMARY"
