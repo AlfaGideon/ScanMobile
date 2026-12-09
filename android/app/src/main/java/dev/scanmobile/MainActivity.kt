@@ -27,7 +27,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 20, 24, 16) }
-        root.addView(TextView(this).apply { text = "ScanMobile · приложения"; textSize = 23f; setTypeface(null, Typeface.BOLD) })
+        root.addView(TextView(this).apply { text = "ScanMobile 0.1.1 · приложения"; textSize = 23f; setTypeface(null, Typeface.BOLD) })
         status = TextView(this).apply { textSize = 15f; setPadding(0, 16, 0, 16) }
         root.addView(status)
         root.addView(Button(this).apply {
