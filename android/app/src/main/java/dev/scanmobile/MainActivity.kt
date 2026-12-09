@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -46,12 +45,12 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); if (::content.isInitialized) refresh() }
 
-    private fun hasUsageAccess(): Boolean {
+    private fun hasUsageAccess(): Boolean = try {
         val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         @Suppress("DEPRECATION")
         val mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), packageName)
-        return mode == AppOpsManager.MODE_ALLOWED
-    }
+        mode == AppOpsManager.MODE_ALLOWED
+    } catch (_: Exception) { false }
 
     private fun foregroundPackage(): Pair<String?, Long> {
         val manager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -72,20 +71,21 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun refresh() {
-        content.removeAllViews()
-        val access = hasUsageAccess()
-        val foreground = if (access) foregroundPackage() else (null to 0L)
-        status.text = if (access) {
-            val label = foreground.first ?: "нет данных"
-            "Приложение на переднем плане: $label\nПоследнее событие: " +
-                if (foreground.second > 0) DateFormat.getDateTimeInstance().format(Date(foreground.second)) else "—"
-        } else "Доступ Usage Access не выдан. Android показывает только приложение на переднем плане, не внутренний экран."
+        try {
+            content.removeAllViews()
+            val access = hasUsageAccess()
+            val foreground = if (access) foregroundPackage() else (null to 0L)
+            status.text = if (access) {
+                val label = foreground.first ?: "нет данных"
+                "Приложение на переднем плане: $label\nПоследнее событие: " +
+                    if (foreground.second > 0) DateFormat.getDateTimeInstance().format(Date(foreground.second)) else "—"
+            } else "Доступ Usage Access не выдан. Android показывает только приложение на переднем плане, не внутренний экран."
 
-        val pm = packageManager
-        val packages = if (android.os.Build.VERSION.SDK_INT >= 33) {
-            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA.toLong()))
-        } else pm.getInstalledApplications(PackageManager.GET_META_DATA)
-        packages.sortedBy { pm.getApplicationLabel(it).toString().lowercase() }.forEach { app ->
+            val pm = packageManager
+            val packages = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA.toLong()))
+            } else pm.getInstalledApplications(PackageManager.GET_META_DATA)
+            packages.sortedBy { pm.getApplicationLabel(it).toString().lowercase() }.forEach { app ->
             val info = try {
                 if (android.os.Build.VERSION.SDK_INT >= 33) pm.getPackageInfo(app.packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_ACTIVITIES.toLong()))
                 else pm.getPackageInfo(app.packageName, PackageManager.GET_ACTIVITIES)
@@ -106,6 +106,9 @@ class MainActivity : Activity() {
             }
             content.addView(row)
             content.addView(TextView(this).apply { text = "────────────────────────────────────────"; setTextColor(0xffdddddd) })
+            }
+        } catch (error: Exception) {
+            status.text = "Не удалось прочитать список приложений: ${error.javaClass.simpleName}. Проверьте доступ к приложениям и нажмите «Обновить список»."
         }
     }
 }
